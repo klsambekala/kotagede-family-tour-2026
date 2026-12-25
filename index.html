@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kotagede Family Walking Tour 2026</title>
+  <style>
+    :root {
+      --bg: #f6f1e7;
+      --card: #fffdf8;
+      --ink: #231f1a;
+      --muted: #6c6256;
+      --accent: #9e472a;
+      --emerald: #1f5c4a;
+      --gold: #b8862d;
+      --danger: #9b2c2c;
+      --line: #e2d8c5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, #2d1f19, #4a2d20);
+      color: #fff8eb;
+      padding: 18px 16px;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 16px; }
+    .topbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: rgba(255,255,255,.14);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #f5b041; }
+    .dot.ok { background: #2ecc71; }
+    .dot.local { background: #5dade2; }
+    .teams { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .team-btn {
+      border: 1px solid rgba(255,255,255,.35); background: transparent; color: #fff;
+      padding: 7px 13px; border-radius: 8px; cursor: pointer; font-weight: 600;
+    }
+    .team-btn.active { background: var(--gold); color: #1b140c; border-color: var(--gold); }
+    .scores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+    .score-box { background: rgba(255,255,255,.12); border-radius: 10px; padding: 10px; text-align: center; }
+    .score-box strong { display: block; font-size: 24px; color: #ffd98e; }
+    .progress-wrap { margin-top: 12px; background: rgba(255,255,255,.15); border-radius: 999px; height: 10px; overflow: hidden; }
+    .progress-bar { height: 100%; width: 0%; background: #ffd98e; transition: width .25s ease; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0; }
+    .tab-btn {
+      border: 1px solid var(--line); background: var(--card); color: var(--ink);
+      padding: 9px 14px; border-radius: 10px; cursor: pointer; font-weight: 600;
+    }
+    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+      padding: 16px; margin-bottom: 14px;
+    }
+    .guide-box {
+      background: #f8f3e8; border: 1px solid var(--line); border-left: 4px solid var(--emerald);
+      border-radius: 10px; padding: 11px 13px; margin-bottom: 12px; font-size: 13px;
+    }
+    .guide-box ul { margin: 6px 0 0; padding-left: 18px; }
+    .map-box {
+      background: linear-gradient(180deg, #f7f1e3 0%, #ede2cc 100%);
+      border: 1px solid var(--line); border-radius: 14px; padding: 10px; overflow: hidden;
+    }
+    .stop-node { cursor: pointer; pointer-events: bounding-box; }
+    .stop-node.active .node-ring { stroke: #1f5c4a; stroke-width: 4; }
+    .highlight-box {
+      margin-top: 12px; padding: 14px; border-radius: 12px;
+      background: #fcfaf4; border: 1px solid var(--line); border-left: 5px solid var(--accent);
+    }
+    .highlight-head {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 6px;
+    }
+    .highlight-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .tag {
+      font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px;
+      background: #efe7d6; color: var(--ink);
+    }
+    .stop-card {
+      display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; align-items: center;
+      padding: 11px 12px; border: 1px solid var(--line); border-radius: 12px;
+      background: #fcfaf4; margin-bottom: 8px;
+    }
+    .stop-card.done { border-color: #1f5c4a; background: #eef7f3; }
+    .stop-badge {
+      width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+      font-size: 20px; background: #fff; border: 1px solid var(--line);
+    }
+    .stop-time { font-size: 12px; font-weight: 700; color: var(--accent); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; }
+    .mission {
+      border: 1px solid var(--line); border-radius: 12px; padding: 12px;
+      display: flex; flex-direction: column; gap: 8px; background: #fcfaf4;
+    }
+    .mission-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .mission-desc { font-size: 12px; color: var(--muted); }
+    .btn {
+      border: 0; border-radius: 8px; padding: 8px 12px; cursor: pointer;
+      font-weight: 600; background: var(--emerald); color: #fff; font-size: 13px;
+    }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+    .btn.secondary { background: #6c6256; }
+    .btn.gold { background: var(--gold); color: #1b140c; }
+    .btn.danger { background: var(--danger); color: #fff; }
+    .btn.sm { padding: 5px 9px; font-size: 12px; }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+    .photo-card { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
+    .photo-card img { width: 100%; height: 145px; object-fit: cover; display: block; cursor: pointer; background: #eee; }
+    .photo-meta { padding: 8px 10px; font-size: 12px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+    .photo-actions { display: flex; gap: 6px; margin-top: auto; }
+    .log-list { list-style: none; padding: 0; margin: 0; font-size: 13px; }
+    .log-list li { padding: 6px 0; border-bottom: 1px dashed var(--line); display: flex; justify-content: space-between; gap: 8px; }
+    .notice { font-size: 12px; color: var(--muted); margin-top: 8px; }
+    input, select {
+      padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--ink);
+    }
+    .lightbox {
+      position: fixed; inset: 0; background: rgba(0,0,0,.84); display: none;
+      align-items: center; justify-content: center; z-index: 999; padding: 16px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 100%; max-height: 82vh; border-radius: 10px; }
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: #1f1b17; color: #fff; padding: 9px 14px; border-radius: 999px;
+      font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 1000;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap" style="padding:0;">
+      <div class="topbar">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <span class="badge"><span id="statusDot" class="dot"></span><span id="statusText">Menghubungkan...</span></span>
+          <span class="badge">Room: <input id="roomInput" value="KOTAGEDE2026" maxlength="24" style="width:125px; padding:2px 6px; font-size:12px;" /></span>
+          <button class="btn sm secondary" id="btnCopyRoom" type="button">Salin Link</button>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn sm secondary" id="btnExport" type="button">Backup JSON</button>
+          <button class="btn sm secondary" id="btnPrint" type="button">Cetak / PDF</button>
+          <button class="btn sm danger" id="btnResetGame" type="button">Reset Game</button>
+        </div>
+      </div>
+
+      <h1 style="margin:12px 0 4px; font-size:24px;">Kotagede Family Walking Tour 2026</h1>
+      <div style="font-size:13px; opacity:.9;">3 Tim (2 orang/tim) • Aturan Jelas, Bukti Foto &amp; Sinkron Lintas HP</div>
+
+      <div class="teams" id="teamSelector">
+        <button class="team-btn active" data-team="Tim A" type="button">Tim A</button>
+        <button class="team-btn" data-team="Tim B" type="button">Tim B</button>
+        <button class="team-btn" data-team="Tim C" type="button">Tim C</button>
+      </div>
+
+      <div class="scores">
+        <div class="score-box"><span>Tim A</span><strong id="score_Tim_A">0</strong></div>
+        <div class="score-box"><span>Tim B</span><strong id="score_Tim_B">0</strong></div>
+        <div class="score-box"><span>Tim C</span><strong id="score_Tim_C">0</strong></div>
+      </div>
+
+      <div class="progress-wrap"><div class="progress-bar" id="missionProgress"></div></div>
+      <div class="notice" style="color:#f6ebd6;" id="progressText">Progres Misi Tim A: 0/7 selesai (0%)</div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="map" type="button">1. Peta &amp; Jadwal</button>
+      <button class="tab-btn" data-tab="color" type="button">2. Color Hunt</button>
+      <button class="tab-btn" data-tab="race" type="button">3. Amazing Race</button>
+      <button class="tab-btn" data-tab="gallery" type="button">4. Misi &amp; Galeri</button>
+    </div>
+
+    <section id="tab-map" class="panel active">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <div>
+            <h2 style="margin:0;">Peta Rute &amp; Jadwal Interaktif</h2>
+            <div class="notice" style="margin:2px 0 0;">Ketuk ilustrasi tempat di peta untuk melihat highlight di bawahnya.</div>
+          </div>
+          <span class="badge" style="background:#efe7d6; color:var(--ink);" id="routeDoneCount">0 / 6 Titik</span>
+        </div>
+
+        <div class="map-box">
+          <svg id="kotagedeMap" viewBox="0 0 820 265" width="100%" role="img" aria-label="Peta rute Kotagede">
+            <path d="M85 150 C150 65, 200 65, 245 135 S340 205, 415 125 S545 65, 610 155 S695 190, 745 120"
+                  fill="none" stroke="#9e472a" stroke-width="5" stroke-dasharray="10 7" stroke-linecap="round"/>
+
+            <g class="stop-node active" data-stop-id="pasar" transform="translate(85,150)">
+              <rect class="node-ring" x="-30" y="-30" width="60" height="60" rx="16" fill="#fffdf8" stroke="#9e472a" stroke-width="2.5"/>
+              <path d="M-18 -6 L0 -18 L18 -6 Z" fill="#9e472a"/>
+              <rect x="-14" y="-6" width="28" height="18" rx="2" fill="#e6b85c"/>
+              <rect x="-5" y="2" width="10" height="10" fill="#4a2d20"/>
+              <text y="48" text-anchor="middle" font-size="11" font-weight="700" fill="#231f1a">1. Pasar</text>
+              <text y="61" text-anchor="middle" font-size="10" fill="#6c6256">08.00–08.30</text>
+            </g>
+
+            <g class="stop-node" data-stop-id="soka" transform="translate(235,105)">
+              <rect class="node-ring" x="-30" y="-30" width="60" height="60" rx="16" fill="#fffdf8" stroke="#1f5c4a" stroke-width="2.5"/>
+              <path d="M-15 14 L-6 -14 L6 -14 L15 14" fill="none" stroke="#1f5c4a" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="0" y1="-12" x2="0" y2="14" stroke="#b8862d" stroke-width="2" stroke-dasharray="3 3"/>
+              <text y="48" text-anchor="middle" font-size="11" font-weight="700" fill="#231f1a">2. Gang Soka</text>
+              <text y="61" text-anchor="middle" font-size="10" fill="#6c6256">08.30–08.45</text>
+            </g>
+
+            <g class="stop-node" data-stop-id="gates" transform="translate(365,165)">
+              <rect class="node-ring" x="-30" y="-30" width="60" height="60" rx="16" fill="#fffdf8" stroke="#b8862d" stroke-width="2.5"/>
+              <rect x="-17" y="-12" width="12" height="26" rx="2" fill="#b8862d"/>
+              <rect x="5" y="-12" width="12" height="26" rx="2" fill="#b8862d"/>
+              <path d="M-20 -12 L0 -20 L20 -12" fill="none" stroke="#4a2d20" stroke-width="2.5"/>
+              <text y="48" text-anchor="middle" font-size="11" font-weight="700" fill="#231f1a">3. Two Gates</text>
+              <text y="61" text-anchor="middle" font-size="10" fill="#6c6256">08.45–09.05</text>
+            </g>
+
+            <g class="stop-node" data-stop-id="masjid" transform="translate(495,100)">
+              <rect class="node-ring" x="-30" y="-30" width="60" height="60" rx="16" fill="#fffdf8" stroke="#1f5c4a" stroke-width="2.5"/>
+              <path d="M-15 6 Q-15 -12 0 -16 Q15 -12 15 6 Z" fill="#1f5c4a"/>
+              <rect x="-17" y="6" width="34" height="9" rx="1.5" fill="#d9c6a3"/>
+              <line x1="0" y1="-21" x2="0" y2="-16" stroke="#b8862d" stroke-width="2.5"/>
+              <text y="48" text-anchor="middle" font-size="11" font-weight="700" fill="#231f1a">4. Masjid Gedhe</text>
+              <text y="61" text-anchor="middle" font-size="10" fill="#6c6256">09.05–09.30</text>
+            </g>
+
+            <g class="stop-node" data-stop-id="omah" transform="translate(620,165)">
+              <rect class="node-ring" x="-30" y="-30" width="60" height="60" rx="16" fill="#fffdf8" stroke="#6c6256" stroke-width="2.5"/>
+              <path d="M-20 -2 L0 -16 L20 -2 Z" fill="#6c6256"/>
+              <rect x="-12" y="-2" width="24" height="15" fill="#e6d6b8"/>
+              <text y="48" text-anchor="middle" font-size="11" font-weight="700" fill="#231f1a">5. Omah UGM</text>
+              <text y="61" text-anchor="middle" font-size="10" fill="#6c6256">09.40–10.00*</text>
+            </g>
+
+            <g class="stop-node" data-stop-id="natan" transform="translate(745,120)">
+              <rect class="node-ring" x="-30" y="-30" width="60" height="60" rx="16" fill="#fffdf8" stroke="#9e472a" stroke-width="2.5"/>
+              <rect x="-14" y="-6" width="22" height="18" rx="3" fill="#9e472a"/>
+              <path d="M8 -2 H14 A5 5 0 0 1 14 8 H8" fill="none" stroke="#9e472a" stroke-width="2.5"/>
+              <path d="M-7 -12 Q-5 -17 -7 -21 M3 -12 Q5 -17 3 -21" fill="none" stroke="#b8862d" stroke-width="2" stroke-linecap="round"/>
+              <text y="48" text-anchor="middle" font-size="11" font-weight="700" fill="#231f1a">6. Ndalem Natan</text>
+              <text y="61" text-anchor="middle" font-size="10" fill="#6c6256">10.15–12.00</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="highlight-box" id="mapHighlightCard"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">Jadwal Walking Tour (08.00–12.00 WIB)</h3>
+        <div id="scheduleList"></div>
+      </div>
+    </section>
+
+    <section id="tab-color" class="panel">
+      <div class="card">
+        <h2 style="margin-top:0;">The Color Hunt (Upload Bukti Foto)</h2>
+        <div class="guide-box">
+          <strong>Cara main (Tim aktif: <span id="guideTeamColor">Tim A</span>):</strong>
+          <ul>
+            <li>Pilih warna yang belum banyak diambil tim lain agar kolase keluarga beragam.</li>
+            <li>Foto harus diambil langsung di lokasi (objek asli bangunan, pintu, tanaman, atau detail), bukan tangkapan layar.</li>
+            <li>1 foto bukti = <strong>+10 poin</strong>. Jika salah upload, hapus fotonya di tab <em>Misi &amp; Galeri</em>.</li>
+          </ul>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="colorSelect">Warna Target</label><br/>
+            <select id="colorSelect" style="width:100%; margin-top:4px;">
+              <option value="Terracotta">Terracotta (genteng/tembok bata)</option>
+              <option value="Green">Green (pintu/tanaman/jendela hijau)</option>
+              <option value="Yellow">Yellow (detail cat/ornamen kuning)</option>
+              <option value="Brown">Brown (kayu tua/kusenn cokelat)</option>
+              <option value="White">White (dinding/lis putih)</option>
+              <option value="Black">Black (besi tempa/bayangan gelap)</option>
+            </select>
+          </div>
+          <div>
+            <label for="colorNote">Lokasi &amp; Catatan Singkat</label><br/>
+            <input id="colorNote" placeholder="Contoh: Genteng bata di Gang Soka" style="width:100%; margin-top:4px;" />
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <label for="colorFile">Ambil / Pilih Foto</label><br/>
+          <input id="colorFile" type="file" accept="image/*" capture="environment" style="width:100%; margin-top:4px;" />
+        </div>
+        <button class="btn" id="btnUploadColor" type="button" style="margin-top:12px;">Upload Foto Color Hunt (+10 Poin)</button>
+      </div>
+    </section>
+
+    <section id="tab-race" class="panel">
+      <div class="card">
+        <h2 style="margin-top:0;">Amazing Race (3 Tim • Bonus &amp; Bukti)</h2>
+        <div class="guide-box">
+          <strong>Aturan poin &amp; etika:</strong>
+          <ul>
+            <li>Upload bukti tantangan = <strong>+10 poin</strong>.</li>
+            <li>Tombol <strong>+5 Kreatif</strong> &amp; <strong>+5 Sejarah</strong> dipakai juri/keluarga untuk foto terbaik atau jawaban sejarah tepat.</li>
+            <li>Gunakan <strong>-5 Koreksi</strong> bila ada penalti atau revisi skor. Wajib izin sebelum memotret warga.</li>
+          </ul>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+          <button class="btn gold" data-bonus="5" data-label="Bonus Kreatif" type="button">+5 Kreatif</button>
+          <button class="btn" data-bonus="5" data-label="Bonus Sejarah" type="button">+5 Sejarah</button>
+          <button class="btn secondary" data-bonus="-5" data-label="Koreksi -5" type="button">-5 Koreksi</button>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="raceSelect">Tantangan Sesuai Rute</label><br/>
+            <select id="raceSelect" style="width:100%; margin-top:4px;">
+              <option value="Food Hunting">Food Hunting (Pasar: Kipo/Yangko/Kembang Waru)</option>
+              <option value="Street Photography">Street Photography (Gang Soka: lorong sempit)</option>
+              <option value="Family Pose">Family Pose (Between Two Gates: foto tim/keluarga)</option>
+              <option value="Architecture">Architecture (Masjid Gedhe/Omah UGM: atap &amp; ukiran)</option>
+              <option value="Creative Shot">Creative Shot (Ndalem Natan: bayangan/refleksi)</option>
+            </select>
+          </div>
+          <div>
+            <label for="raceNote">Catatan Singkat (Opsional)</label><br/>
+            <input id="raceNote" placeholder="Contoh: Kotak Kipo di Pasar Kotagede" style="width:100%; margin-top:4px;" />
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <label for="raceFile">Foto Bukti</label><br/>
+          <input id="raceFile" type="file" accept="image/*" capture="environment" style="width:100%; margin-top:4px;" />
+        </div>
+        <button class="btn" id="btnUploadRace" type="button" style="margin-top:12px;">Kirim Bukti Race (+10 Poin)</button>
+      </div>
+    </section>
+
+    <section id="tab-gallery" class="panel">
+      <div class="card">
+        <h2 style="margin-top:0;">Daftar Misi Observasi — <span id="guideTeamMission">Tim A</span></h2>
+        <div class="guide-box">
+          <strong>Instruksi:</strong> Centang misi setelah tim benar-benar menemukan buktinya di lapangan (<strong>+10 poin</strong>). Tekan lagi untuk membatalkan (<strong>-10 poin</strong>).
+        </div>
+        <div id="missionList" class="grid-2"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <h2 style="margin:0;">Galeri Foto Bersama</h2>
+          <select id="galleryFilter">
+            <option value="ALL">Semua Tim</option>
+            <option value="Tim A">Tim A</option>
+            <option value="Tim B">Tim B</option>
+            <option value="Tim C">Tim C</option>
+          </select>
+        </div>
+        <div id="galleryList" class="gallery"></div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-top:0;">Log Aktivitas Terbaru</h2>
+        <ul id="activityLog" class="log-list"></ul>
+      </div>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+    <div style="text-align:center;">
+      <img id="lightboxImg" src="" alt="Preview" />
+      <div style="margin-top:10px;">
+        <button class="btn secondary" id="btnCloseLightbox" type="button">Tutup</button>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    const CUSTOM_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDNJ4RJYpNi0reI809NkFwsEIqBjpGI_iE",
+      authDomain: "kotagede-games-ee4d3.firebaseapp.com",
+      projectId: "kotagede-games-ee4d3",
+      storageBucket: "kotagede-games-ee4d3.firebasestorage.app",
+      messagingSenderId: "930484328085",
+      appId: "1:930484328085:web:6596b2e3b199b928fced9c"
+    };
+
+    const TEAMS = ["Tim A", "Tim B", "Tim C"];
+    const MISSIONS = [
+      { name: "The Old Door", stop: "Gang Soka", hint: "Temukan pintu kayu antik atau kusen tua." },
+      { name: "Between Two Gates", stop: "Between Two Gates", hint: "Amati struktur pendopo & gapura di jalur." },
+      { name: "Architecture Detective", stop: "Masjid Gedhe", hint: "Perhatikan atap tumpang & ornamen Jawa–Hindu." },
+      { name: "Shadow Hunter", stop: "Jalur Gang", hint: "Foto bayangan menarik tanpa melanggar batas area." },
+      { name: "Heritage Detective", stop: "Masjid Gedhe", hint: "Catat 1 fakta sejarah Mataram Islam." },
+      { name: "Silver Story", stop: "Kotagede", hint: "Temukan info/etalase kerajinan perak khas Kotagede." },
+      { name: "Cafe Chronicles", stop: "Ndalem Natan", hint: "Ceritakan 1 sudut favorit saat coffee break." }
+    ];
+    const ROUTE_STOPS = [
+      { id: "pasar",  icon: "🏪", time: "08.00–08.30", title: "Pasar Kotagede",       desc: "Meeting point, briefing, eksplorasi pasar, dan jajanan Kipo, Yangko, Kembang Waru, Legomoro.", tip: "Foto jajanan & warna terracotta/kuning.", tab: "color" },
+      { id: "soka",   icon: "🏘️", time: "08.30–08.45", title: "Gang Soka",            desc: "Gang bersejarah, rumah tradisional, dan pintu kayu antik untuk street photography.", tip: "Cari pintu tua & komposisi lorong.", tab: "race" },
+      { id: "gates",  icon: "⛩️", time: "08.45–09.05", title: "Between Two Gates",    desc: "Arsitektur pendopo & dalem serta sesi foto keluarga lintas generasi.", tip: "Ambil potret keluarga di antara gerbang.", tab: "race" },
+      { id: "masjid", icon: "🕌", time: "09.05–09.30", title: "Masjid Gedhe Mataram", desc: "Sejarah Kerajaan Mataram Islam & perpaduan arsitektur Jawa–Hindu. Hormati aturan ibadah.", tip: "Catat 1 fakta sejarah untuk bonus.", tab: "gallery" },
+      { id: "omah",   icon: "🏡", time: "09.40–10.00", title: "Omah UGM (Opsional)",  desc: "Kunjungan kondisional sesuai akses dan jam buka; jika tutup, lanjutkan slow walk.", tip: "Fokus detail kayu & ornamen luar.", tab: "gallery" },
+      { id: "natan",  icon: "☕", time: "10.15–12.00", title: "Ndalem Natan",         desc: "Coffee break, galeri seni, bookshop, misi akhir, family awards, dan dokumentasi penutup.", tip: "Cek galeri bersama & rekap pemenang.", tab: "gallery" }
+    ];
+
+    const state = {
+      activeTeam: "Tim A",
+      scores: { "Tim A": 0, "Tim B": 0, "Tim C": 0 },
+      doneMissions: {},
+      visitedStops: {},
+      photos: [],
+      logs: []
+    };
+
+    let activeStopId = "pasar";
+    let db = null;
+    let fs = null;
+    let unsubMeta = null;
+    let unsubPhotos = null;
+    let roomToken = 0;
+    let busy = false;
+    const channel = ("BroadcastChannel" in window) ? new BroadcastChannel("kotagede-tour-sync-v5") : null;
+
+    const $ = (s) => document.querySelector(s);
+    const esc = (str = "") => String(str).replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    const roomKey = () => {
+      const clean = ($("#roomInput").value || "KOTAGEDE2026").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+      return clean || "KOTAGEDE2026";
+    };
+    const storageKey = () => `kotagede_v5_${roomKey()}`;
+
+    function toast(msg) {
+      const el = $("#toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function setStatus(mode, label) {
+      $("#statusDot").className = "dot " + mode;
+      $("#statusText").textContent = label;
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName));
+      document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${tabName}`));
+    }
+
+    function renderRouteAndSchedule() {
+      const stops = state.visitedStops || {};
+      const doneCount = ROUTE_STOPS.filter((s) => !!stops[s.id]).length;
+      $("#routeDoneCount").textContent = `${doneCount} / ${ROUTE_STOPS.length} Titik`;
+
+      document.querySelectorAll(".stop-node").forEach((node) => {
+        node.classList.toggle("active", node.dataset.stopId === activeStopId);
+      });
+
+      const current = ROUTE_STOPS.find((s) => s.id === activeStopId) || ROUTE_STOPS[0];
+      const isVisited = !!stops[current.id];
+      $("#mapHighlightCard").innerHTML = `
+        <div class="highlight-head">
+          <div>
+            <div class="stop-time">${current.icon} ${esc(current.time)}</div>
+            <h3 style="margin:2px 0;">${esc(current.title)}</h3>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn sm ${isVisited ? "secondary" : ""}" id="btnHighlightToggle" type="button">${isVisited ? "Tandai Belum" : "Tandai Dikunjungi"}</button>
+            <button class="btn sm gold" id="btnHighlightGo" type="button">Buka Misi</button>
+          </div>
+        </div>
+        <p style="margin:4px 0; font-size:13px;">${esc(current.desc)}</p>
+        <div class="highlight-tags">
+          <span class="tag">Tips: ${esc(current.tip)}</span>
+          <span class="tag">${isVisited ? "Status: Selesai" : "Status: Belum dikunjungi"}</span>
+        </div>
+      `;
+
+      $("#btnHighlightToggle").addEventListener("click", () => toggleStop(current.id));
+      $("#btnHighlightGo").addEventListener("click", () => switchTab(current.tab));
+
+      $("#scheduleList").innerHTML = ROUTE_STOPS.map((s) => {
+        const done = !!stops[s.id];
+        return `<div class="stop-card ${done ? "done" : ""}">
+          <div class="stop-badge">${s.icon}</div>
+          <div>
+            <div class="stop-time">${esc(s.time)}</div>
+            <strong>${esc(s.title)}</strong>
+            <div class="notice" style="margin:2px 0 0;">${esc(s.desc)}</div>
+          </div>
+          <button class="btn sm ${done ? "secondary" : ""}" data-stop-toggle="${s.id}" type="button">${done ? "Selesai ✓" : "Tandai"}</button>
+        </div>`;
+      }).join("");
+    }
+
+    function renderAll() {
+      TEAMS.forEach((t) => {
+        const el = $(`#score_${t.replace(/\s+/g, "_")}`);
+        if (el) el.textContent = Number(state.scores[t] || 0);
+      });
+
+      $("#guideTeamColor").textContent = state.activeTeam;
+      $("#guideTeamMission").textContent = state.activeTeam;
+
+      const doneCount = MISSIONS.filter((m) => state.doneMissions[`${state.activeTeam}:${m.name}`]).length;
+      const pct = Math.round((doneCount / MISSIONS.length) * 100);
+      $("#missionProgress").style.width = `${pct}%`;
+      $("#progressText").textContent = `Progres Misi ${state.activeTeam}: ${doneCount}/${MISSIONS.length} selesai (${pct}%)`;
+
+      renderRouteAndSchedule();
+
+      $("#missionList").innerHTML = MISSIONS.map((m) => {
+        const key = `${state.activeTeam}:${m.name}`;
+        const done = !!state.doneMissions[key];
+        return `<div class="mission">
+          <div class="mission-top">
+            <div>
+              <strong>${esc(m.name)}</strong>
+              <div class="mission-desc">Titik: ${esc(m.stop)} • ${esc(m.hint)}</div>
+            </div>
+            <button class="btn sm ${done ? "secondary" : ""}" data-mission="${esc(m.name)}" type="button">${done ? "Batal (-10)" : "Selesai +10"}</button>
+          </div>
+        </div>`;
+      }).join("");
+
+      const filter = $("#galleryFilter").value;
+      const filtered = state.photos.filter((p) => filter === "ALL" || p.team === filter);
+      $("#galleryList").innerHTML = filtered.length ? filtered.map((p) => {
+        const safeSrc = typeof p.image === "string" && p.image.startsWith("data:image/") ? p.image : "";
+        return `<div class="photo-card">
+          ${safeSrc ? `<img src="${safeSrc}" alt="${esc(p.label)}" data-preview-id="${esc(p.id)}" />` : `<div style="height:145px;display:flex;align-items:center;justify-content:center;background:#eee;">No Image</div>`}
+          <div class="photo-meta">
+            <div><strong>${esc(p.team)}</strong> • ${esc(p.label)}</div>
+            <div style="color:var(--muted);">${esc(p.type)}${p.note ? ` — ${esc(p.note)}` : ""}</div>
+            <div class="photo-actions">
+              <button class="btn sm danger" data-del-photo="${esc(p.id)}" type="button">Hapus</button>
+            </div>
+          </div>
+        </div>`;
+      }).join("") : `<p class="notice">Belum ada foto di filter ini.</p>`;
+
+      $("#activityLog").innerHTML = (state.logs || []).slice(0, 15).map((l) => `
+        <li><span><strong>${esc(l.team)}</strong>: ${esc(l.text)}</span><span style="color:var(--muted);">${l.delta >= 0 ? "+" : ""}${l.delta}</span></li>
+      `).join("") || `<li class="notice">Belum ada aktivitas.</li>`;
+    }
+
+    function saveLocal() {
+      try { localStorage.setItem(storageKey(), JSON.stringify(state)); } catch {}
+      channel?.postMessage({ room: roomKey(), state });
+    }
+
+    function loadLocal() {
+      state.scores = { "Tim A": 0, "Tim B": 0, "Tim C": 0 };
+      state.doneMissions = {};
+      state.visitedStops = {};
+      state.photos = [];
+      state.logs = [];
+      const raw = localStorage.getItem(storageKey());
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          Object.assign(state, parsed);
+          state.scores = { "Tim A": 0, "Tim B": 0, "Tim C": 0, ...(parsed.scores || {}) };
+          state.visitedStops = parsed.visitedStops || {};
+        } catch {}
+      }
+      renderAll();
+    }
+
+    function pushLog(team, text, delta) {
+      state.logs = [{ team, text, delta, ts: Date.now() }, ...(state.logs || [])].slice(0, 30);
+    }
+
+    async function syncMetaCloud() {
+      if (!db || !fs) return;
+      try {
+        await fs.setDoc(fs.doc(db, "rooms", roomKey(), "meta", "scores"), {
+          scores: state.scores,
+          doneMissions: state.doneMissions,
+          visitedStops: state.visitedStops || {},
+          logs: state.logs.slice(0, 30),
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch (e) {
+        console.warn("Firestore meta write error:", e);
+        setStatus("local", "Mode Lokal (Cek Rules)");
+      }
+    }
+
+    async function toggleStop(id) {
+      activeStopId = id;
+      state.visitedStops[id] = !state.visitedStops[id];
+      saveLocal();
+      renderAll();
+      await syncMetaCloud();
+      toast(state.visitedStops[id] ? "Titik ditandai selesai" : "Tanda titik dilepas");
+    }
+
+    async function compressImage(file) {
+      const bitmap = await createImageBitmap(file);
+      const maxW = 680;
+      const scale = Math.min(1, maxW / bitmap.width);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL("image/jpeg", 0.68);
+    }
+
+    async function initCloud() {
+      const myToken = ++roomToken;
+      setStatus("", "Menghubungkan...");
+      if (unsubMeta) { unsubMeta(); unsubMeta = null; }
+      if (unsubPhotos) { unsubPhotos(); unsubPhotos = null; }
+
+      try {
+        if (!fs) {
+          const [{ initializeApp }, firestoreMod] = await Promise.all([
+            import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+            import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+          ]);
+          if (myToken !== roomToken) return;
+          fs = firestoreMod;
+          const app = initializeApp(CUSTOM_FIREBASE_CONFIG);
+          db = fs.getFirestore(app);
+        }
+
+        const targetRoom = roomKey();
+        const metaRef = fs.doc(db, "rooms", targetRoom, "meta", "scores");
+        unsubMeta = fs.onSnapshot(metaRef, (snap) => {
+          if (myToken !== roomToken) return;
+          setStatus("ok", "Mode Cloud (Aktif)");
+          if (snap.exists()) {
+            const d = snap.data() || {};
+            state.scores = { "Tim A": 0, "Tim B": 0, "Tim C": 0, ...(d.scores || {}) };
+            state.doneMissions = d.doneMissions || {};
+            state.visitedStops = d.visitedStops || {};
+            state.logs = Array.isArray(d.logs) ? d.logs : [];
+            saveLocal();
+            renderAll();
+          }
+        }, (err) => {
+          if (myToken !== roomToken) return;
+          console.warn("Firestore meta snapshot error:", err);
+          setStatus("local", "Mode Lokal (Cek Rules)");
+        });
+
+        const photosCol = fs.collection(db, "rooms", targetRoom, "photos");
+        unsubPhotos = fs.onSnapshot(photosCol, (snap) => {
+          if (myToken !== roomToken) return;
+          const list = [];
+          snap.forEach((docSnap) => list.push({ id: docSnap.id, ...docSnap.data() }));
+          state.photos = list.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+          saveLocal();
+          renderAll();
+        }, (err) => {
+          if (myToken !== roomToken) return;
+          console.warn("Firestore photos snapshot error:", err);
+        });
+      } catch (e) {
+        if (myToken !== roomToken) return;
+        console.warn("Cloud init fallback:", e);
+        setStatus("local", "Mode Lokal");
+      }
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll(".team-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".team-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.activeTeam = btn.dataset.team;
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll(".stop-node").forEach((node) => {
+      node.addEventListener("click", () => {
+        activeStopId = node.dataset.stopId;
+        renderRouteAndSchedule();
+        $("#mapHighlightCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    });
+
+    $("#scheduleList").addEventListener("click", (e) => {
+      const id = e.target.dataset.stopToggle;
+      if (id) toggleStop(id);
+    });
+
+    document.querySelectorAll("[data-bonus]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const delta = Number(btn.dataset.bonus || 0);
+        const label = btn.dataset.label || "Bonus";
+        state.scores[state.activeTeam] = (state.scores[state.activeTeam] || 0) + delta;
+        pushLog(state.activeTeam, label, delta);
+        saveLocal();
+        renderAll();
+        await syncMetaCloud();
+        toast(`${state.activeTeam} ${delta >= 0 ? "+" : ""}${delta} (${label})`);
+      });
+    });
+
+    $("#missionList").addEventListener("click", async (e) => {
+      const m = e.target.dataset.mission;
+      if (!m) return;
+      const key = `${state.activeTeam}:${m}`;
+      const done = !!state.doneMissions[key];
+      const delta = done ? -10 : 10;
+      if (done) delete state.doneMissions[key]; else state.doneMissions[key] = true;
+      state.scores[state.activeTeam] = (state.scores[state.activeTeam] || 0) + delta;
+      pushLog(state.activeTeam, done ? `Batal misi: ${m}` : `Misi: ${m}`, delta);
+      saveLocal();
+      renderAll();
+      await syncMetaCloud();
+      toast(done ? `Misi ${m} dibatalkan` : `Misi ${m} +10`);
+    });
+
+    async function handlePhotoUpload(inputEl, noteEl, type, label, btnEl) {
+      if (busy) return;
+      const file = inputEl.files?.[0];
+      if (!file) return toast("Pilih atau ambil foto dulu.");
+      busy = true;
+      btnEl.disabled = true;
+      try {
+        const image = await compressImage(file);
+        const id = `p_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        const note = (noteEl?.value || "").trim();
+        const photoObj = { id, team: state.activeTeam, type, label, note, points: 10, image, ts: Date.now() };
+
+        state.photos.unshift(photoObj);
+        state.scores[state.activeTeam] = (state.scores[state.activeTeam] || 0) + 10;
+        pushLog(state.activeTeam, `Upload ${type}: ${label}`, 10);
+        saveLocal();
+        renderAll();
+
+        if (db && fs) {
+          await fs.setDoc(fs.doc(db, "rooms", roomKey(), "photos", id), photoObj);
+          await syncMetaCloud();
+        }
+        inputEl.value = "";
+        if (noteEl) noteEl.value = "";
+        toast("Foto tersimpan & +10 poin");
+      } catch (e) {
+        console.error(e);
+        toast("Gagal memproses foto");
+      } finally {
+        busy = false;
+        btnEl.disabled = false;
+      }
+    }
+
+    $("#btnUploadColor").addEventListener("click", (e) => handlePhotoUpload($("#colorFile"), $("#colorNote"), "Color Hunt", $("#colorSelect").value, e.currentTarget));
+    $("#btnUploadRace").addEventListener("click", (e) => handlePhotoUpload($("#raceFile"), $("#raceNote"), "Amazing Race", $("#raceSelect").value, e.currentTarget));
+
+    $("#galleryList").addEventListener("click", async (e) => {
+      const previewId = e.target.dataset.previewId;
+      if (previewId) {
+        const found = state.photos.find((p) => p.id === previewId);
+        if (found?.image) {
+          $("#lightboxImg").src = found.image;
+          $("#lightbox").classList.add("open");
+        }
+        return;
+      }
+      const delId = e.target.dataset.delPhoto;
+      if (!delId) return;
+      const ok = confirm("Hapus foto ini dan kurangi poin terkait?");
+      if (!ok) return;
+
+      const target = state.photos.find((p) => p.id === delId);
+      const team = target?.team || state.activeTeam;
+      const pts = Number(target?.points || 10);
+
+      state.photos = state.photos.filter((p) => p.id !== delId);
+      state.scores[team] = (state.scores[team] || 0) - pts;
+      pushLog(team, `Hapus foto: ${target?.label || delId}`, -pts);
+      saveLocal();
+      renderAll();
+
+      if (db && fs) {
+        try {
+          await fs.deleteDoc(fs.doc(db, "rooms", roomKey(), "photos", delId));
+          await syncMetaCloud();
+        } catch (err) {
+          console.warn("Delete doc error:", err);
+        }
+      }
+      toast("Foto dihapus & poin disesuaikan");
+    });
+
+    $("#btnCloseLightbox").addEventListener("click", () => $("#lightbox").classList.remove("open"));
+    $("#lightbox").addEventListener("click", (e) => { if (e.target === $("#lightbox")) $("#lightbox").classList.remove("open"); });
+    $("#galleryFilter").addEventListener("change", renderAll);
+
+    $("#btnResetGame").addEventListener("click", async () => {
+      const ok = confirm(`Reset SEMUA skor, misi, jadwal, dan foto di room ${roomKey()} ke awal?`);
+      if (!ok) return;
+      const confirmWord = prompt("Ketik RESET untuk konfirmasi:");
+      if (confirmWord !== "RESET") return toast("Reset dibatalkan");
+
+      const oldPhotos = [...state.photos];
+      state.scores = { "Tim A": 0, "Tim B": 0, "Tim C": 0 };
+      state.doneMissions = {};
+      state.visitedStops = {};
+      state.photos = [];
+      state.logs = [];
+      saveLocal();
+      renderAll();
+
+      if (db && fs) {
+        try {
+          for (const p of oldPhotos) {
+            if (p.id) await fs.deleteDoc(fs.doc(db, "rooms", roomKey(), "photos", p.id));
+          }
+          await fs.setDoc(fs.doc(db, "rooms", roomKey(), "meta", "scores"), {
+            scores: state.scores,
+            doneMissions: {},
+            visitedStops: {},
+            logs: [],
+            updatedAt: Date.now()
+          });
+        } catch (e) {
+          console.warn("Cloud reset error:", e);
+        }
+      }
+      toast("Game berhasil direset ke awal");
+    });
+
+    $("#btnCopyRoom").addEventListener("click", async () => {
+      const url = `${location.origin}${location.pathname}?room=${encodeURIComponent(roomKey())}`;
+      try { await navigator.clipboard.writeText(url); toast("Link room disalin"); }
+      catch { toast(url); }
+    });
+
+    $("#btnExport").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify({ room: roomKey(), exportedAt: new Date().toISOString(), ...state }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `kotagede_${roomKey()}_backup.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    $("#btnPrint").addEventListener("click", () => window.print());
+    $("#roomInput").addEventListener("change", () => { loadLocal(); initCloud(); });
+
+    channel?.addEventListener("message", (ev) => {
+      if (ev.data?.room === roomKey() && ev.data?.state) {
+        Object.assign(state, ev.data.state);
+        renderAll();
+      }
+    });
+
+    const params = new URLSearchParams(location.search);
+    if (params.get("room")) $("#roomInput").value = params.get("room").toUpperCase();
+
+    loadLocal();
+    initCloud();
+  </script>
+</body>
+</html>
